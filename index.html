@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benimle Sevgili Olur Musun? ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff0f5; /* Lavanta Pembesi */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Arka plan kalp yağmuru */
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 105, 180, 0.4);
+            font-size: 24px;
+            animation: move linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes move {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 50px;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(255, 20, 147, 0.2);
+            z-index: 10;
+            text-align: center;
+            border: 4px solid #ff85b3;
+            max-width: 90%;
+        }
+
+        h1 { color: #d63384; margin-bottom: 30px; font-size: 2.5em; }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 200px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #evetBtn { background: #ff4d94; color: white; }
+        #hayirBtn { background: #adb5bd; color: white; position: relative; }
+
+        #yasasin {
+            display: none;
+            font-size: 4em;
+            color: #ff0066;
+            font-weight: 900;
+            animation: beat 0.8s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heartBox"></div>
+
+    <div class="container">
+        <h1 id="soru">Hayatımın aşkı olur musun? ❤️</h1>
+        <div class="buttons" id="btnGroup">
+            <button id="evetBtn">EVET</button>
+            <button id="hayirBtn">Hayır</button>
+        </div>
+        <div id="yasasin">YAŞASIN! ❤️✨</div>
+    </div>
+
+    <audio id="music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const evet = document.getElementById('evetBtn');
+        const hayir = document.getElementById('hayirBtn');
+        const yasasin = document.getElementById('yasasin');
+        const soru = document.getElementById('soru');
+        const btnGroup = document.getElementById('btnGroup');
+        const audio = document.getElementById('music');
+
+        let evetScale = 1;
+
+        // Arka plan kalp oluşturucu
+        function createHeart() {
+            const h = document.createElement('div');
+            h.className = 'floating-heart';
+            h.innerHTML = ['❤️','💖','💗','💘'][Math.floor(Math.random()*4)];
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.getElementById('heartBox').appendChild(h);
+            setTimeout(() => h.remove(), 6000);
+        }
+        setInterval(createHeart, 300);
+
+        // Hayır butonu kaçma ve Evet büyüme
+        hayir.addEventListener('mouseover', () => {
+            // Butonun kaçması
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            hayir.style.position = 'absolute';
+            hayir.style.left = x + 'px';
+            hayir.style.top = y + 'px';
+
+            // Evet butonunu büyüt
+            evetScale += 0.3;
+            evet.style.transform = `scale(${evetScale})`;
+        });
+
+        // Evet'e tıklandığında
+        evet.addEventListener('click', () => {
+            soru.style.display = 'none';
+            btnGroup.style.display = 'none';
+            yasasin.style.display = 'block';
+            audio.play(); // Müzik başlar
+
+            // Konfeti fışkırması
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+            }, 250);
+            
+            // Kalp yağmurunu hızlandır
+            setInterval(createHeart, 50);
+        });
+    </script>
+</body>
+</html>
